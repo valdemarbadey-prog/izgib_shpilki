@@ -1,14 +1,9 @@
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
-p="Расчет_шпильки_подмости.odt"
-with ZipFile(p) as z:
- print("ZIP MEMBERS", z.namelist())
+with ZipFile("Расчет_шпильки_подмости.odt") as z:
  root=ET.fromstring(z.read("content.xml"))
  ns={"office":"urn:oasis:names:tc:opendocument:xmlns:office:1.0","text":"urn:oasis:names:tc:opendocument:xmlns:text:1.0"}
  ot=root.find(".//office:text",ns)
- for i,ch in enumerate(list(ot)):
-  s=" ".join("".join(ch.itertext()).split())
-  print("PARA",i,ch.tag.split("}")[-1],repr(s[:350]))
- for n in z.namelist():
-  if n.startswith("Dialogs/") or n.startswith("Basic/"):
-   print("\\n---",n,"---\\n",z.read(n).decode("utf-8","replace")[:16000])
+ for i in [3,4,5,6,7,10,12,31,32]:
+  e=list(ot)[i]
+  print("IDX",i,"ATTR",e.attrib,"XML",ET.tostring(e,encoding="unicode")[:2500])
