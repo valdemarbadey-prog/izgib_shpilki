@@ -90,8 +90,8 @@ files["content.xml"]=ET.tostring(root,encoding="utf-8",xml_declaration=True)
 # OK/Cancel buttons, dialog library and original geometry.
 dialog=files["Dialogs/Standard/Dialog1.xml"].decode("utf-8")
 dialog=dialog.replace('dlg:title="Исходные данные — расчёт шпильки"','dlg:title="Исходные данные — кирпичная перемычка"')
-for old,new in [('dlg:id="N"','dlg:id="l"'),('dlg:id="a"','dlg:id="b"'),('dlg:id="ds"','dlg:id="hk"'),('dlg:id="Rs"','dlg:id="gamma"'),('dlg:id="Nb"','dlg:id="R"'),('dlg:id="b"','dlg:id="phi1"'),('dlg:id="Rb"','dlg:id="kd"')]:
-    dialog=dialog.replace(old,new,1)
+idmap={"N":"l","a":"b","ds":"hk","Rs":"gamma","Nb":"R","b":"phi1","Rb":"kd"}
+dialog=re.sub(r'dlg:id="(N|a|ds|Rs|Nb|b|Rb)"',lambda m:'dlg:id="'+idmap[m.group(1)]+'"',dialog)
 # Replace labels and defaults by exact original strings.
 for old,new in [
  ('Нагрузка на шпильку N, тс','Пролёт перемычки l, м'),
@@ -162,21 +162,14 @@ Sub RunCalcButton
  End If
 End Sub
 Sub ReplaceToken(token As String, value As String)
- Dim desc As Object, found As Object, bm As Object, bms As Object, bookmarkName As String
- bms=ThisComponent.getBookmarks()
- bookmarkName="Calc_" & Replace(Replace(token,"[",""),"]","")
- If bms.hasByName(bookmarkName) Then
-  bm=bms.getByName(bookmarkName) : bm.getAnchor().String=value
- Else
-  desc=ThisComponent.createSearchDescriptor() : desc.SearchString=token
+ Dim desc As Object, found As Object
+ desc=ThisComponent.createSearchDescriptor()
+ desc.SearchString=token
+ found=ThisComponent.findFirst(desc)
+ Do While Not IsNull(found)
+  found.String=value
   found=ThisComponent.findFirst(desc)
-  If Not IsNull(found) Then
-   bm=ThisComponent.createInstance("com.sun.star.text.Bookmark")
-   bm.Name=bookmarkName
-   ThisComponent.getText().insertTextContent(found,bm,True)
-   bm.getAnchor().String=value
-  End If
- End If
+ Loop
 End Sub
 '''
 files["Basic/Standard/Module1.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE script:module PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "module.dtd">\n<script:module xmlns:script="http://openoffice.org/2000/script" script:name="Module1" script:language="StarBasic">' + escape(macro) + '</script:module>').encode("utf-8")
