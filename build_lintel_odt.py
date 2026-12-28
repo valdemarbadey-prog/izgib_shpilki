@@ -230,13 +230,3 @@ with ZipFile(OUT, "w") as z:
     z.writestr("Basic/Standard/script.xlb", library_xml, compress_type=ZIP_DEFLATED)
     z.writestr("Basic/Standard/Module1.xml", script_xml, compress_type=ZIP_DEFLATED)
 print(f"Created {OUT} ({OUT.stat().st_size} bytes)")
-
-from zipfile import ZipFile as _ZipFile
-_ref = Path("Расчет_шпильки_и_смятия_бетона.odt")
-if _ref.exists():
-    with _ZipFile(_ref) as _z:
-        print("REFERENCE ODT ENTRIES:", _z.namelist())
-        for _name in ("styles.xml", "content.xml", "settings.xml", "meta.xml"):
-            if _name in _z.namelist():
-                print("\\n===== REFERENCE " + _name + " =====")
-                print(_z.read(_name).decode("utf-8", "replace"))
