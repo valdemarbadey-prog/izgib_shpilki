@@ -17,6 +17,26 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Inspect template controls and macros
+        run: |
+          python3 - <<'PY'
+          import zipfile, re
+          z=zipfile.ZipFile("Расчет_шпильки_подмости.odt")
+          for n in ["content.xml","Basic/Standard/Module1.xml","Basic/Standard/script-lb.xml","styles.xml","META-INF/manifest.xml"]:
+              s=z.read(n).decode("utf-8","replace")
+              print("\\n===== "+n+" =====")
+              if n=="content.xml":
+                  for pat in ["<office:forms","<form:form","<form:button","<draw:control","<office:text>","</office:text>"]:
+                      i=s.find(pat); print("\\n--",pat,"--\\n",s[max(0,i-500):i+2500] if i>=0 else "NOT FOUND")
+              elif "Module1" in n:
+                  print(s[:10000])
+              elif "script-lb" in n:
+                  print(s[:4000])
+              elif n=="styles.xml":
+                  for pat in ["<office:master-styles","<style:master-page","<style:page-layout","<style:page-layout-properties"]:
+                      i=s.find(pat); print("\\n--",pat,"--\\n",s[max(0,i-300):i+3000] if i>=0 else "NOT FOUND")
+              else: print(s[:8000])
+          PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
       - name: Commit generated document
