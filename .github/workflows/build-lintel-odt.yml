@@ -17,22 +17,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Inspect ODT files
+      - name: Recover reference ODT local records
         run: |
           python3 - <<'PY'
+          import struct,zlib
           from pathlib import Path
-          from zipfile import ZipFile
-          for p in Path(".").glob("*.odt"):
-              b=p.read_bytes()
+          p=Path("Расчет_шпильки_и_смятия_бетона.odt")
+          b=p.read_bytes()
+          pos=0
+          while pos+30 <= len(b) and b[pos:pos+4] == b"PK\\x03\\x04":
+              sig,ver,flags,method,tm,dt,crc,cs,us,nl,el=struct.unpack_from("<IHHHHHIIIHH",b,pos)
+              name=b[pos+30:pos+30+nl].decode("utf-8","replace")
+              start=pos+30+nl+el
+              raw=b[start:start+cs]
               try:
-                  with ZipFile(p) as z:
-                      print("VALID",p.name,len(b),z.namelist())
-                      for n in ("styles.xml","content.xml"):
-                          if n in z.namelist():
-                              d=z.read(n).decode("utf-8","replace")
-                              print("FILEPART",p.name,n,d[:12000])
+                  data=raw if method==0 else zlib.decompress(raw,-15)
+                  print("ENTRY",name,"method",method,"flags",flags,"compressed",cs,"size",len(data))
+                  if name in ("styles.xml","content.xml","settings.xml"):
+                      print("XML",name,data.decode("utf-8","replace")[:20000])
               except Exception as e:
-                  print("INVALID",p.name,len(b),repr(b[:16]),repr(b[-32:]),repr(e))
+                  print("DECODE_ERROR",name,repr(e)); break
+              pos=start+cs
+          print("END_POSITION",pos,"FILE_SIZE",len(b),"TAIL",repr(b[pos:]))
           PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
