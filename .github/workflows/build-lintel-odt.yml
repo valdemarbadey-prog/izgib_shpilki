@@ -15,27 +15,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Inspect template controls and macros
+      - uses: actions/checkout@v4
+      - name: Inspect content structure and dialog
         run: |
           python3 - <<'PY'
-          import zipfile, re
+          import zipfile, xml.etree.ElementTree as ET
           z=zipfile.ZipFile("Расчет_шпильки_подмости.odt")
-          for n in ["content.xml","Basic/Standard/Module1.xml","Basic/Standard/script-lb.xml","styles.xml","META-INF/manifest.xml"]:
-              s=z.read(n).decode("utf-8","replace")
-              print("\\n===== "+n+" =====")
-              if n=="content.xml":
-                  for pat in ["<office:forms","<form:form","<form:button","<draw:control","<office:text>","</office:text>"]:
-                      i=s.find(pat); print("\\n--",pat,"--\\n",s[max(0,i-500):i+2500] if i>=0 else "NOT FOUND")
-              elif "Module1" in n:
-                  print(s[:10000])
-              elif "script-lb" in n:
-                  print(s[:4000])
-              elif n=="styles.xml":
-                  for pat in ["<office:master-styles","<style:master-page","<style:page-layout","<style:page-layout-properties"]:
-                      i=s.find(pat); print("\\n--",pat,"--\\n",s[max(0,i-300):i+3000] if i>=0 else "NOT FOUND")
-              else: print(s[:8000])
+          ns={'text':'urn:oasis:names:tc:opendocument:xmlns:text:1.0','office':'urn:oasis:names:tc:opendocument:xmlns:office:1.0','form':'urn:oasis:names:tc:opendocument:xmlns:form:1.0','script':'urn:oasis:names:tc:opendocument:xmlns:script:1.0'}
+          root=ET.fromstring(z.read('content.xml'))
+          body=root.find('.//office:body/office:text',ns)
+          for i,ch in enumerate(list(body)):
+              tag=ch.tag.split('}')[-1]
+              tx=' '.join(''.join(ch.itertext()).split())
+              print('BODY',i,tag,repr(tx[:250]))
+          for n in ['Dialogs/Standard/Dialog1.xml','Dialogs/Standard/Dialog2.xml']:
+              print('DIALOG',n)
+              s=z.read(n).decode('utf-8','replace')
+              rr=ET.fromstring(s)
+              for el in rr.iter():
+                  if el.tag.split('}')[-1] in ('bulletinboard','window','fixedtext','numericfield','edit','button','checkbox'):
+                      print(el.tag.split('}')[-1],el.attrib)
           PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
