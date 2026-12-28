@@ -20,9 +20,9 @@ jobs:
       - name: Inspect requested ODT template
         run: |
           python3 - <<'PY'
-          import urllib.request, zipfile, io, xml.etree.ElementTree as ET
-          url = "https://raw.githubusercontent.com/valdemarbadey-prog/izgib_shpilki/main/Расчет_шпильки_подмости.odt"
-          data = urllib.request.urlopen(url, timeout=30).read()
+          import zipfile, io, xml.etree.ElementTree as ET
+          from pathlib import Path
+          data = Path("Расчет_шпильки_подмости.odt").read_bytes()
           print("TEMPLATE_BYTES", len(data))
           z = zipfile.ZipFile(io.BytesIO(data))
           print("ZIP_TEST", z.testzip())
