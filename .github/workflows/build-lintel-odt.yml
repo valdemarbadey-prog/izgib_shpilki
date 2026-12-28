@@ -16,25 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect content structure and dialog
+      - name: Inspect dialog labels
         run: |
           python3 - <<'PY'
-          import zipfile, xml.etree.ElementTree as ET
+          import zipfile
           z=zipfile.ZipFile("Расчет_шпильки_подмости.odt")
-          ns={'text':'urn:oasis:names:tc:opendocument:xmlns:text:1.0','office':'urn:oasis:names:tc:opendocument:xmlns:office:1.0','form':'urn:oasis:names:tc:opendocument:xmlns:form:1.0','script':'urn:oasis:names:tc:opendocument:xmlns:script:1.0'}
-          root=ET.fromstring(z.read('content.xml'))
-          body=root.find('.//office:body/office:text',ns)
-          for i,ch in enumerate(list(body)):
-              tag=ch.tag.split('}')[-1]
-              tx=' '.join(''.join(ch.itertext()).split())
-              print('BODY',i,tag,repr(tx[:250]))
-          for n in ['Dialogs/Standard/Dialog1.xml','Dialogs/Standard/Dialog2.xml']:
-              print('DIALOG',n)
-              s=z.read(n).decode('utf-8','replace')
-              rr=ET.fromstring(s)
-              for el in rr.iter():
-                  if el.tag.split('}')[-1] in ('bulletinboard','window','fixedtext','numericfield','edit','button','checkbox'):
-                      print(el.tag.split('}')[-1],el.attrib)
+          print(z.read("Dialogs/Standard/Dialog1.xml").decode("utf-8","replace"))
           PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
