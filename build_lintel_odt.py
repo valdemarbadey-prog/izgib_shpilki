@@ -104,6 +104,7 @@ content = '''<?xml version="1.0" encoding="UTF-8"?>
  xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0"
  xmlns:xlink="http://www.w3.org/1999/xlink"
  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+ xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
  office:version="1.2">
 <office:scripts/>
 <office:automatic-styles>
@@ -148,7 +149,7 @@ styles = '''<?xml version="1.0" encoding="UTF-8"?>
 <style:style style:name="StampText" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.01in"/><style:text-properties fo:font-size="8pt" fo:font-weight="bold"/></style:style>
 </office:styles>
 <office:automatic-styles>
-<style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="8.27in" fo:page-height="11.69in" style:print-orientation="portrait" fo:margin-top="0.65in" fo:margin-bottom="0.65in" fo:margin-left="0.75in" fo:margin-right="0.55in" fo:border="1pt solid #000000" fo:border-line-width="0.75pt" style:writing-mode="lr-tb"/></style:page-layout-properties></style:page-layout>
+<style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="8.27in" fo:page-height="11.69in" style:print-orientation="portrait" fo:margin-top="0.65in" fo:margin-bottom="0.65in" fo:margin-left="0.75in" fo:margin-right="0.55in" fo:border="1pt solid #000000" fo:border-line-width="0.75pt" style:writing-mode="lr-tb"/></style:page-layout>
 </office:automatic-styles>
 <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles>
 </office:document-styles>'''
