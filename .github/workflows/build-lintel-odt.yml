@@ -17,15 +17,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Inspect reference ODT template
+      - name: Inspect ODT files
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import subprocess
-          p=Path("Расчет_шпильки_и_смятия_бетона.odt")
-          b=p.read_bytes()
-          print("FILE",repr(str(p)), "SIZE",len(b), "HEAD",repr(b[:160]))
-          print("TRACKED",subprocess.run(["git","ls-files","-s"],capture_output=True,text=True).stdout)
+          from zipfile import ZipFile
+          for p in Path(".").glob("*.odt"):
+              b=p.read_bytes()
+              try:
+                  with ZipFile(p) as z:
+                      print("VALID",p.name,len(b),z.namelist())
+                      for n in ("styles.xml","content.xml"):
+                          if n in z.namelist():
+                              d=z.read(n).decode("utf-8","replace")
+                              print("FILEPART",p.name,n,d[:12000])
+              except Exception as e:
+                  print("INVALID",p.name,len(b),repr(b[:16]),repr(b[-32:]),repr(e))
           PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
