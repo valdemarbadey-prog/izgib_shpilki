@@ -17,6 +17,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Inspect reference ODT template
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          p = Path("Расчет_шпильки_и_смятия_бетона.odt")
+          print("REFERENCE EXISTS", p.exists(), "SIZE", p.stat().st_size if p.exists() else None)
+          with ZipFile(p) as z:
+              print("ZIP ENTRIES", z.namelist())
+              for name in ("styles.xml", "content.xml", "settings.xml"):
+                  data = z.read(name).decode("utf-8", "replace")
+                  print("\\n=====", name, "=====\\n", data[:30000])
+          PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
       - name: Commit generated document
