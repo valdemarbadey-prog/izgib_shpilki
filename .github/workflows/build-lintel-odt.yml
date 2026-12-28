@@ -38,7 +38,7 @@ jobs:
               print("HEADERS",len(root.findall(".//style:master-page/style:header",ns)),"FOOTERS",len(root.findall(".//style:master-page/style:footer",ns)))
               print("TABLES",len(root.findall(".//table:table",ns)),"CONTROLS",len(root.findall(".//draw:control",ns)),"FORMS",len(root.findall(".//form:form",ns)))
               if name=="content.xml":
-                  txt=" ".join(t.text or "" for t in root.findall(".//text:p//text()",ns))
+                  txt=" ".join(root.itertext())
                   print("TEXT_SAMPLE", " ".join(txt.split())[:1800])
           PY
       - name: Build ODT
