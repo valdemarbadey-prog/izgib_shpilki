@@ -17,8 +17,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install LibreOffice validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer poppler-utils
       - name: Build ODT
         run: python3 build_lintel_odt.py
+      - name: Validate ODT opens and exports
+        run: |
+          mkdir -p /tmp/odt-check
+          libreoffice --headless --convert-to pdf --outdir /tmp/odt-check "Расчет_рядовой_кирпичной_перемычки.odt"
+          test -s "/tmp/odt-check/Расчет_рядовой_кирпичной_перемычки.pdf"
+          pdfinfo "/tmp/odt-check/Расчет_рядовой_кирпичной_перемычки.pdf" | grep Pages
+          pdftotext "/tmp/odt-check/Расчет_рядовой_кирпичной_перемычки.pdf" /tmp/lintel.txt
+          grep -q "РЯДОВОЙ КИРПИЧНОЙ ПЕРЕМЫЧКИ" /tmp/lintel.txt
+          grep -q "ГОРИЗОНТАЛЬНЫЙ РАСПОР" /tmp/lintel.txt || grep -q "Горизонтальный распор" /tmp/lintel.txt
       - name: Commit generated document
         run: |
           git config user.name "github-actions[bot]"
