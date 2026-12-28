@@ -133,6 +133,7 @@ styles = '''<?xml version="1.0" encoding="UTF-8"?>
  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+ xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
  office:version="1.2">
 <office:font-face-decls><style:font-face style:name="Times New Roman" svg:font-family="Times New Roman"/><style:font-face style:name="Cambria Math" svg:font-family="Cambria Math"/></office:font-face-decls>
 <office:styles>
