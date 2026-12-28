@@ -20,15 +20,12 @@ jobs:
       - name: Inspect reference ODT template
         run: |
           python3 - <<'PY'
-          from zipfile import ZipFile
           from pathlib import Path
-          p = Path("Расчет_шпильки_и_смятия_бетона.odt")
-          print("REFERENCE EXISTS", p.exists(), "SIZE", p.stat().st_size if p.exists() else None)
-          with ZipFile(p) as z:
-              print("ZIP ENTRIES", z.namelist())
-              for name in ("styles.xml", "content.xml", "settings.xml"):
-                  data = z.read(name).decode("utf-8", "replace")
-                  print("\\n=====", name, "=====\\n", data[:30000])
+          import subprocess
+          p=Path("Расчет_шпильки_и_смятия_бетона.odt")
+          b=p.read_bytes()
+          print("FILE",repr(str(p)), "SIZE",len(b), "HEAD",repr(b[:160]))
+          print("TRACKED",subprocess.run(["git","ls-files","-s"],capture_output=True,text=True).stdout)
           PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
