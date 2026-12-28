@@ -15,14 +15,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Inspect dialog labels
-        run: |
-          python3 - <<'PY'
-          import zipfile
-          z=zipfile.ZipFile("Расчет_шпильки_подмости.odt")
-          print(z.read("Dialogs/Standard/Dialog1.xml").decode("utf-8","replace"))
-          PY
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Build ODT
         run: python3 build_lintel_odt.py
       - name: Commit generated document
