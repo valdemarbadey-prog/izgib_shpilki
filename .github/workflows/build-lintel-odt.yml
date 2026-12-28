@@ -17,30 +17,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Inspect requested ODT template
-        run: |
-          python3 - <<'PY'
-          import zipfile, io, xml.etree.ElementTree as ET
-          from pathlib import Path
-          data = Path("Расчет_шпильки_подмости.odt").read_bytes()
-          print("TEMPLATE_BYTES", len(data))
-          z = zipfile.ZipFile(io.BytesIO(data))
-          print("ZIP_TEST", z.testzip())
-          print("ENTRIES", z.namelist())
-          ns = {"office":"urn:oasis:names:tc:opendocument:xmlns:office:1.0","style":"urn:oasis:names:tc:opendocument:xmlns:style:1.0","text":"urn:oasis:names:tc:opendocument:xmlns:text:1.0","table":"urn:oasis:names:tc:opendocument:xmlns:table:1.0","draw":"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0","form":"urn:oasis:names:tc:opendocument:xmlns:form:1.0"}
-          for name in ("styles.xml","content.xml","settings.xml"):
-              if name not in z.namelist(): continue
-              root=ET.fromstring(z.read(name))
-              print("\nXML",name)
-              print("MASTER_PAGES", [(x.attrib.get("{%s}name"%ns["style"]),x.attrib.get("{%s}page-layout-name"%ns["style"])) for x in root.findall(".//office:master-styles/style:master-page",ns)])
-              print("PAGE_LAYOUTS", [(x.attrib.get("{%s}name"%ns["style"]),x.attrib) for x in root.findall(".//office:automatic-styles/style:page-layout",ns)])
-              print("PAGE_BORDERS", [(x.attrib.get("{%s}name"%ns["style"]),x.attrib) for x in root.findall(".//style:page-layout-properties",ns)])
-              print("HEADERS",len(root.findall(".//style:master-page/style:header",ns)),"FOOTERS",len(root.findall(".//style:master-page/style:footer",ns)))
-              print("TABLES",len(root.findall(".//table:table",ns)),"CONTROLS",len(root.findall(".//draw:control",ns)),"FORMS",len(root.findall(".//form:form",ns)))
-              if name=="content.xml":
-                  txt=" ".join(root.itertext())
-                  print("TEXT_SAMPLE", " ".join(txt.split())[:1800])
-          PY
       - name: Build ODT
         run: python3 build_lintel_odt.py
       - name: Commit generated document
